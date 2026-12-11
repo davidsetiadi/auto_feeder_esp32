@@ -16,6 +16,10 @@ Pemberi pakan ikan otomatis berbasis ESP32-C3 SuperMini, dengan web server untuk
 
 ## Wiring
 
+![Wiring Auto Feeder ESP32-C3 SuperMini](docs/wiring.png)
+
+Versi vektor: [`docs/wiring.svg`](docs/wiring.svg). Untuk mengubah gambar, edit lalu jalankan `python docs/make_wiring.py`.
+
 | Komponen | Pin modul | ESP32-C3 SuperMini |
 |---|---|---|
 | DS3231 | SDA / SCL / VCC / GND | GPIO8 / GPIO9 / 3V3 / GND |
