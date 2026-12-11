@@ -85,3 +85,20 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release upload latest tools/serial_monitor/dist/AutoFeederSerialMonitor.exe --clobber
+
+  update-flasher:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Picu deploy davidsetiadi/flasher
+        env:
+          FLASHER_TOKEN: ${{ secrets.FLASHER_TOKEN }}
+        run: |
+          if [ -z "$FLASHER_TOKEN" ]; then
+            echo "Secret FLASHER_TOKEN belum diisi, flasher akan update sendiri lewat jadwal 3 jam."
+            exit 0
+          fi
+          curl -fsS -X POST -H "Authorization: Bearer $FLASHER_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/davidsetiadi/flasher/dispatches \
+            -d '{"event_type":"firmware-updated"}'

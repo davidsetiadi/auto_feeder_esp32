@@ -35,7 +35,9 @@ Catatan:
 Setiap ada push ke `main`, GitHub Actions mengompilasi firmware dan menerbitkannya di halaman
 [Releases → latest](https://github.com/davidsetiadi/auto_feeder_esp32/releases/tag/latest).
 
-Cara paling mudah adalah lewat browser (Chrome/Edge):
+Cara paling mudah adalah lewat web flasher: buka **https://davidsetiadi.github.io/flasher/**, lalu klik Install.
+
+Atau flash manual lewat browser (Chrome/Edge):
 1. Unduh `auto_feeder_esp32c3_factory.bin`.
 2. Buka https://espressif.github.io/esptool-js/, sambungkan board lewat USB, lalu klik Connect.
 3. Isi Flash Address `0x0`, pilih file factory tadi, lalu klik Program.
