@@ -59,3 +59,29 @@ jobs:
             --title "Firmware terbaru (${GITHUB_SHA::7})" \
             --notes "Flash sekali tulis: auto_feeder_esp32c3_factory.bin di alamat 0x0.
           Update via file terpisah: bootloader.bin 0x0, partitions.bin 0x8000, boot_app0.bin 0xe000, firmware.bin 0x10000."
+
+  serial-monitor:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build AutoFeederSerialMonitor.exe
+        working-directory: tools/serial_monitor
+        run: |
+          pip install -r requirements.txt
+          pyinstaller --onefile --windowed --name AutoFeederSerialMonitor serial_monitor.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: serial-monitor
+          path: tools/serial_monitor/dist/AutoFeederSerialMonitor.exe
+
+      - name: Upload ke release "latest"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload latest tools/serial_monitor/dist/AutoFeederSerialMonitor.exe --clobber

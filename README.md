@@ -49,6 +49,16 @@ esptool.py --chip esp32c3 --port COM5 --baud 921600 write_flash 0x0 auto_feeder_
 
 Kalau board tidak terdeteksi, tahan BOOT, tekan RESET, lalu lepas BOOT.
 
+## Serial Monitor (aplikasi Windows)
+
+`AutoFeederSerialMonitor.exe` juga tersedia di [Releases → latest](https://github.com/davidsetiadi/auto_feeder_esp32/releases/tag/latest). Aplikasi ini berdiri sendiri, jadi tidak perlu install Python maupun Arduino IDE.
+
+- Pilih port COM, set baud 115200, lalu klik Hubungkan. Kalau board di-reset atau dicabut, aplikasi otomatis menyambung ulang.
+- IP perangkat terdeteksi otomatis dari log `[WiFi] IP ...`. Tombol Buka web UI langsung membuka halaman alat.
+- Tersedia timestamp, filter teks, warna per tag ([WiFi], [FEED], error), kirim perintah, Reset board, dan Simpan log.
+
+Sumber kodenya ada di `tools/serial_monitor/`. Untuk menjalankan tanpa build: `pip install pyserial` lalu `python serial_monitor.py`.
+
 ## Build & upload
 
 Gunakan [PlatformIO](https://platformio.org/) (VS Code + ekstensi PlatformIO):
