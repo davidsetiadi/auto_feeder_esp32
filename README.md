@@ -30,6 +30,25 @@ Catatan:
 - Pasang kapasitor 470–1000µF di dekat konektor servo.
 - Ubah pin di `include/pins.h` bila perlu.
 
+## Flash tanpa compile (file .bin siap pakai)
+
+Setiap ada push ke `main`, GitHub Actions mengompilasi firmware dan menerbitkannya di halaman
+[Releases → latest](https://github.com/davidsetiadi/auto_feeder_esp32/releases/tag/latest).
+
+Cara paling mudah adalah lewat browser (Chrome/Edge):
+1. Unduh `auto_feeder_esp32c3_factory.bin`.
+2. Buka https://espressif.github.io/esptool-js/, sambungkan board lewat USB, lalu klik Connect.
+3. Isi Flash Address `0x0`, pilih file factory tadi, lalu klik Program.
+4. Setelah selesai, tekan RESET.
+
+Atau lewat esptool:
+
+```bash
+esptool.py --chip esp32c3 --port COM5 --baud 921600 write_flash 0x0 auto_feeder_esp32c3_factory.bin
+```
+
+Kalau board tidak terdeteksi, tahan BOOT, tekan RESET, lalu lepas BOOT.
+
 ## Build & upload
 
 Gunakan [PlatformIO](https://platformio.org/) (VS Code + ekstensi PlatformIO):
