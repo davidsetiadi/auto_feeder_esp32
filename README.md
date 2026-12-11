@@ -2,6 +2,11 @@
 
 Pemberi pakan ikan otomatis berbasis ESP32-C3 SuperMini, dengan web server untuk mengatur jadwal (timer) dan takaran (gram) pakan yang dikeluarkan.
 
+**Flash langsung dari browser:** https://davidsetiadi.github.io/flasher/ (Chrome/Edge desktop, tanpa install apa pun)
+
+[![Flash firmware](https://img.shields.io/badge/Flash%20firmware-Web%20Flasher-0f8a6b?style=for-the-badge)](https://davidsetiadi.github.io/flasher/)
+[![Download firmware](https://img.shields.io/badge/Download-.bin%20%26%20Serial%20Monitor-2f80ed?style=for-the-badge)](https://github.com/davidsetiadi/auto_feeder_esp32/releases/tag/latest)
+
 ## Fitur
 
 - Jadwal pakan sampai 8 kali sehari, dengan takaran gram per jadwal, dari RTC DS3231 (jalan tanpa WiFi).
@@ -39,7 +44,10 @@ Catatan:
 Setiap ada push ke `main`, GitHub Actions mengompilasi firmware dan menerbitkannya di halaman
 [Releases → latest](https://github.com/davidsetiadi/auto_feeder_esp32/releases/tag/latest).
 
-Cara paling mudah adalah lewat web flasher: buka **https://davidsetiadi.github.io/flasher/**, lalu klik Install.
+Cara paling mudah adalah lewat web flasher **https://davidsetiadi.github.io/flasher/**:
+1. Colokkan board, lalu klik **Connect** dan pilih port-nya.
+2. Buka tab **Katalog**, lalu klik **Pakai** pada Auto Feeder.
+3. Klik **Flash firmware**. Centang "Hapus seluruh flash" kalau ingin instal bersih.
 
 Atau flash manual lewat browser (Chrome/Edge):
 1. Unduh `auto_feeder_esp32c3_factory.bin`.
