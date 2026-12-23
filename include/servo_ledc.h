@@ -14,12 +14,18 @@ class LedcServo {
     _maxUs = maxUs;
     if (_pin == pin) return;  // sudah siap
     _pin = pin;
+    // coba resolusi 14 -> 12 -> 10 bit sampai setup PWM berhasil
+    const uint8_t tries[] = {14, 12, 10};
+    for (uint8_t b : tries) {
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
-    ledcAttach(_pin, FREQ, RES_BITS);
+      _ok = ledcAttach(_pin, FREQ, b);
 #else
-    ledcSetup(CHANNEL, FREQ, RES_BITS);
-    ledcAttachPin(_pin, CHANNEL);
+      _ok = ledcSetup(CHANNEL, FREQ, b) > 0;
+      if (_ok) ledcAttachPin(_pin, CHANNEL);
 #endif
+      if (_ok) { _bits = b; break; }
+    }
+    Serial.printf("[SERVO] PWM GPIO%d 50Hz %d-bit: %s\n", _pin, _bits, _ok ? "OK" : "GAGAL");
     writeDuty(0);  // belum ada pulsa = servo diam, tidak menarik arus besar
   }
 
@@ -27,19 +33,23 @@ class LedcServo {
     if (_pin < 0) return;
     angle = constrain(angle, 0, 180);
     uint32_t us = _minUs + (uint32_t)(_maxUs - _minUs) * angle / 180;
-    writeDuty((us * ((1UL << RES_BITS) - 1)) / PERIOD_US);
+    uint32_t duty = (us * ((1UL << _bits) - 1)) / PERIOD_US;
+    writeDuty(duty);
     _angle = angle;
+    Serial.printf("[SERVO] %d derajat (%lu us, duty %lu)%s\n", angle, (unsigned long)us, (unsigned long)duty, _ok ? "" : " -- PWM GAGAL");
   }
 
   void detach() { if (_pin >= 0) writeDuty(0); }  // stop pulsa, pin tetap siap
   int read() const { return _angle; }
+  bool ok() const { return _ok; }
 
  private:
   static const int CHANNEL = 0;
   static const int FREQ = 50;
-  static const int RES_BITS = 14;
   static const uint32_t PERIOD_US = 20000;
   int _pin = -1, _minUs = 500, _maxUs = 2400, _angle = 0;
+  uint8_t _bits = 14;
+  bool _ok = false;
 
   void writeDuty(uint32_t d) {
 #if ESP_ARDUINO_VERSION_MAJOR >= 3

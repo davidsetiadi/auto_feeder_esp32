@@ -642,14 +642,17 @@ void showIp() {
 }
 
 void onShortPress() {
-  if (selfTestActive) return;
+  if (selfTestActive) { Serial.println("[BTN] diabaikan: self-test berjalan"); return; }
   if (job.phase != F_IDLE && job.phase != F_DETACH) {
     stopFeed();
     beep(1, 60, 60, true);
     return;
   }
   Serial.printf("[BTN] pakan tes %.0f g\n", cfg.testGrams);
-  if (!startFeedGrams(cfg.testGrams, "tombol")) beep(3, 60, 60, true);
+  if (!startFeedGrams(cfg.testGrams, "tombol")) {
+    Serial.printf("[BTN] pakan ditolak (safe mode=%d, phase=%d)\n", safeMode, (int)job.phase);
+    beep(3, 60, 60, true);
+  }
 }
 
 void buttonLoop() {
@@ -661,7 +664,7 @@ void buttonLoop() {
   if (r != raw) { raw = r; tChange = now; }
   if (now - tChange > 30 && raw != stable) {   // debounce 30 ms
     stable = raw;
-    if (stable == LOW) { tPress = now; longFired = false; }
+    if (stable == LOW) { tPress = now; longFired = false; Serial.println("[BTN] ditekan"); }
     else if (!longFired) { clicks++; tRelease = now; }
   }
   if (stable == LOW && !longFired && now - tPress >= 3000) {
@@ -771,6 +774,7 @@ void handleStatus() {
   d["uptime_s"] = millis() / 1000;
   d["reset_reason"] = resetReason;
   d["safe_mode"] = safeMode;
+  d["servo_pwm_ok"] = servo.ok();
   JsonObject w = d["wifi"].to<JsonObject>();
   w["connected"] = WiFi.status() == WL_CONNECTED;
   w["ssid"] = cfg.ssid;
