@@ -947,7 +947,6 @@ const char *resetReasonText(esp_reset_reason_t r) {
     case ESP_RST_BROWNOUT: return "BROWNOUT (tegangan drop)";
     case ESP_RST_DEEPSLEEP: return "bangun dari deep sleep";
     case ESP_RST_EXT: return "tombol reset";
-    case ESP_RST_USB: return "reset dari USB";
     default: return "lainnya";
   }
 }
