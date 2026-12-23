@@ -45,6 +45,7 @@ struct Config {
   bool buzzer = true;
   bool beepBefore = true;
   int brightness = 4;         // 0..7
+  float testGrams = 10;       // porsi tombol fisik
   Schedule sch[MAX_SCHEDULES];
   int schCount = 0;
 } cfg;
@@ -83,6 +84,7 @@ struct FeedJob {
   bool countToday = true;
 } job;
 
+bool selfTestActive = false;
 float todayGrams = 0;
 int todayDay = -1;
 int lastSchedMinute = -1;
@@ -188,6 +190,7 @@ void configToJson(JsonDocument &doc, bool includeSecret) {
   doc["buzzer"] = cfg.buzzer;
   doc["beep_before"] = cfg.beepBefore;
   doc["brightness"] = cfg.brightness;
+  doc["test_g"] = cfg.testGrams;
   JsonArray arr = doc["schedules"].to<JsonArray>();
   for (int i = 0; i < cfg.schCount; i++) {
     JsonObject o = arr.add<JsonObject>();
@@ -215,6 +218,7 @@ void applyJson(JsonDocument &doc) {
   if (doc["buzzer"].is<bool>()) cfg.buzzer = doc["buzzer"].as<bool>();
   if (doc["beep_before"].is<bool>()) cfg.beepBefore = doc["beep_before"].as<bool>();
   if (doc["brightness"].is<int>()) cfg.brightness = constrain(doc["brightness"].as<int>(), 0, 7);
+  if (doc["test_g"].is<float>()) cfg.testGrams = constrain(doc["test_g"].as<float>(), 1.0f, 500.0f);
   if (doc["schedules"].is<JsonArray>()) {
     cfg.schCount = 0;
     for (JsonObject o : doc["schedules"].as<JsonArray>()) {
@@ -316,6 +320,7 @@ void addLog(float grams, const String &src) {
 }
 
 bool startFeedMs(uint32_t ms, float grams, const String &src, bool countToday, bool preBeep) {
+  if (selfTestActive) return false;
   if (job.phase != F_IDLE && job.phase != F_DETACH) return false;
   ms = constrain(ms, (uint32_t)100, (uint32_t)180000);
   job.totalMs = ms;
@@ -398,6 +403,7 @@ void schedulerLoop() {
   if (n.day() != todayDay) { todayDay = n.day(); todayGrams = 0; }
   int curMin = n.hour() * 60 + n.minute();
   if (curMin == lastSchedMinute) return;
+  if (selfTestActive || (job.phase != F_IDLE && job.phase != F_DETACH)) return;  // coba lagi setelah selesai
   lastSchedMinute = curMin;
   for (int i = 0; i < cfg.schCount; i++) {
     Schedule &s = cfg.sch[i];
@@ -450,12 +456,72 @@ void showLow() {
   display.setSegments(d);
 }
 
+// ---- Tampilan sementara (override) untuk tombol & self-test ----
+struct Frame { uint8_t seg[4]; uint16_t ms; };
+Frame frames[8];
+int frameCount = 0, frameIdx = 0;
+uint32_t frameT = 0;
+
+uint8_t encodeChar(char c) {
+  if (c >= '0' && c <= '9') return display.encodeDigit(c - '0');
+  switch (c) {
+    case 'A': return SEG_A | SEG_B | SEG_C | SEG_E | SEG_F | SEG_G;
+    case 'b': return SEG_C | SEG_D | SEG_E | SEG_F | SEG_G;
+    case 'C': return SEG_A | SEG_D | SEG_E | SEG_F;
+    case 'd': return SEG_B | SEG_C | SEG_D | SEG_E | SEG_G;
+    case 'E': return SEG_A | SEG_D | SEG_E | SEG_F | SEG_G;
+    case 'F': return SEG_A | SEG_E | SEG_F | SEG_G;
+    case 'I': return SEG_E | SEG_F;
+    case 'L': return SEG_D | SEG_E | SEG_F;
+    case 'n': return SEG_C | SEG_E | SEG_G;
+    case 'O': return SEG_A | SEG_B | SEG_C | SEG_D | SEG_E | SEG_F;
+    case 'o': return SEG_C | SEG_D | SEG_E | SEG_G;
+    case 'P': return SEG_A | SEG_B | SEG_E | SEG_F | SEG_G;
+    case 'r': return SEG_E | SEG_G;
+    case 'S': return SEG_A | SEG_C | SEG_D | SEG_F | SEG_G;
+    case 't': return SEG_D | SEG_E | SEG_F | SEG_G;
+    case '-': return SEG_G;
+    default: return 0;
+  }
+}
+
+void pushText(const char *txt, uint16_t ms, bool colon = false) {
+  if (frameCount >= 8) return;
+  Frame &f = frames[frameCount++];
+  for (int i = 0; i < 4; i++) f.seg[i] = encodeChar(txt[i] ? txt[i] : ' ');
+  if (colon) f.seg[1] |= 0x80;
+  f.ms = ms;
+  if (frameCount == 1) { frameIdx = 0; frameT = millis(); }
+}
+
+void pushNumber(char prefix, int v, uint16_t ms) {
+  char b[6];
+  if (v < 0) snprintf(b, sizeof(b), "%c---", prefix);
+  else snprintf(b, sizeof(b), "%c%3d", prefix, min(v, 999));
+  pushText(b, ms);
+}
+
+void clearFrames() { frameCount = frameIdx = 0; }
+
+// true bila override sedang tampil
+bool frameLoop() {
+  if (frameIdx >= frameCount) { frameCount = frameIdx = 0; return false; }
+  if (millis() - frameT >= frames[frameIdx].ms) {
+    frameIdx++;
+    frameT = millis();
+    if (frameIdx >= frameCount) { frameCount = frameIdx = 0; return false; }
+  }
+  display.setSegments(frames[frameIdx].seg);
+  return true;
+}
+
 void displayLoop() {
   static uint32_t last = 0;
   static int lastBright = -1;
   if (millis() - last < 250) return;
   last = millis();
   if (lastBright != cfg.brightness) { display.setBrightness(cfg.brightness); lastBright = cfg.brightness; }
+  if (frameLoop()) return;
 
   if (job.phase == F_PREBEEP || job.phase == F_OPEN || job.phase == F_PAUSE) {
     display.setSegments(TXT_FEED);
@@ -483,6 +549,123 @@ void lowAlarmLoop() {
   if (n.hour() < 6 || n.hour() >= 21) return;  // jangan bunyi malam hari
   lastLowAlarm = millis();
   if (job.phase == F_IDLE) beep(3, 300, 200);
+}
+
+// ================== Tombol fisik & self-test ==================
+void stopFeed() {
+  if (job.phase != F_IDLE && job.phase != F_DETACH) {
+    servo.write(cfg.closeAngle);
+    job.remainingMs = 0;
+    job.phase = F_DETACH;
+    job.phaseStart = millis();
+    Serial.println("[FEED] dihentikan");
+  }
+}
+
+uint32_t stT0 = 0;
+int stStep = 0;
+
+void startSelfTest() {
+  if (selfTestActive) return;
+  stopFeed();
+  selfTestActive = true;
+  stStep = 0;
+  stT0 = millis();
+  clearFrames();
+  uint8_t all[4] = {0xFF, 0xFF, 0xFF, 0xFF};
+  Frame &f = frames[frameCount++];
+  memcpy(f.seg, all, 4);
+  f.ms = 1200;
+  frameIdx = 0; frameT = millis();
+  pushText("OPEn", 1200);
+  pushText("CLOS", 1200);
+  // jarak & jam diisi saat langkahnya tiba (pakai data terbaru)
+  beep(1, 300, 100, true);
+  Serial.println("[TEST] mulai: display, buzzer, servo, sensor, RTC");
+}
+
+void selfTestLoop() {
+  if (!selfTestActive) return;
+  uint32_t el = millis() - stT0;
+  if (stStep == 0 && el >= 1200) {          // servo buka
+    servo.attach(PIN_SERVO, 500, 2400);
+    servo.write(cfg.openAngle);
+    Serial.printf("[TEST] servo buka %d derajat\n", cfg.openAngle);
+    stStep = 1;
+  } else if (stStep == 1 && el >= 2400) {   // servo tutup
+    servo.write(cfg.closeAngle);
+    Serial.printf("[TEST] servo tutup %d derajat\n", cfg.closeAngle);
+    stStep = 2;
+  } else if (stStep == 2 && el >= 3600) {   // sensor level
+    job.phase = F_DETACH;                   // lepas servo setelah sampai
+    job.phaseStart = millis();
+    int cm = isnan(distCm) ? -1 : (int)lroundf(distCm);
+    pushNumber('d', cm, 2000);
+    if (cm < 0) Serial.println("[TEST] sensor JSN-SR04T: TIDAK TERBACA (cek kabel/pembagi ECHO)");
+    else Serial.printf("[TEST] sensor jarak %d cm, level %d%%\n", cm, levelPct());
+    stStep = 3;
+  } else if (stStep == 3 && el >= 5600) {   // RTC
+    if (rtcOk) {
+      DateTime n = nowLocal();
+      char b[6];
+      snprintf(b, sizeof(b), "%02d%02d", n.hour(), n.minute());
+      pushText(b, 2000, true);
+      Serial.printf("[TEST] RTC OK %s\n", fmtTime(n).c_str());
+    } else {
+      pushText("rtC-", 2000);
+      Serial.println("[TEST] RTC DS3231: TIDAK TERDETEKSI (cek SDA/SCL)");
+    }
+    stStep = 4;
+  } else if (stStep == 4 && el >= 7600) {
+    pushText(rtcOk && !isnan(distCm) ? "donE" : "Err ", 1500);
+    beep(rtcOk && !isnan(distCm) ? 2 : 4, 120, 120, true);
+    Serial.println("[TEST] selesai");
+    selfTestActive = false;
+  }
+}
+
+void showIp() {
+  clearFrames();
+  bool sta = WiFi.status() == WL_CONNECTED;
+  IPAddress ip = sta ? WiFi.localIP() : WiFi.softAPIP();
+  pushText(sta ? "IP  " : "AP  ", 1000);
+  for (int i = 0; i < 4; i++) pushNumber(' ', ip[i], 1300);  // 4 oktet berurutan
+  Serial.printf("[BTN] IP %s\n", ip.toString().c_str());
+}
+
+void onShortPress() {
+  if (selfTestActive) return;
+  if (job.phase != F_IDLE && job.phase != F_DETACH) {
+    stopFeed();
+    beep(1, 60, 60, true);
+    return;
+  }
+  Serial.printf("[BTN] pakan tes %.0f g\n", cfg.testGrams);
+  if (!startFeedGrams(cfg.testGrams, "tombol")) beep(3, 60, 60, true);
+}
+
+void buttonLoop() {
+  static bool raw = HIGH, stable = HIGH, longFired = false;
+  static uint32_t tChange = 0, tPress = 0, tRelease = 0;
+  static int clicks = 0;
+  uint32_t now = millis();
+  bool r = digitalRead(PIN_BUTTON);
+  if (r != raw) { raw = r; tChange = now; }
+  if (now - tChange > 30 && raw != stable) {   // debounce 30 ms
+    stable = raw;
+    if (stable == LOW) { tPress = now; longFired = false; }
+    else if (!longFired) { clicks++; tRelease = now; }
+  }
+  if (stable == LOW && !longFired && now - tPress >= 3000) {
+    longFired = true;
+    clicks = 0;
+    startSelfTest();
+  }
+  if (clicks > 0 && stable == HIGH && now - tRelease > 400) {
+    if (clicks == 1) onShortPress();
+    else showIp();
+    clicks = 0;
+  }
 }
 
 // ================== WiFi ==================
@@ -619,12 +802,7 @@ void handleFeed() {
 }
 
 void handleStop() {
-  if (job.phase != F_IDLE) {
-    servo.write(cfg.closeAngle);
-    job.remainingMs = 0;
-    job.phase = F_DETACH;
-    job.phaseStart = millis();
-  }
+  stopFeed();
   sendOk("Dihentikan");
 }
 
@@ -752,6 +930,7 @@ void setup() {
   pinMode(PIN_US_TRIG, OUTPUT);
   digitalWrite(PIN_US_TRIG, LOW);
   pinMode(PIN_US_ECHO, INPUT);
+  pinMode(PIN_BUTTON, INPUT_PULLUP);  // tombol ke GND
 
   display.setBrightness(4);
   display.setSegments(TXT_FEED);
@@ -791,6 +970,8 @@ void loop() {
   buzzerLoop();
   ultrasonicLoop();
   schedulerLoop();
+  buttonLoop();
+  selfTestLoop();
   displayLoop();
   lowAlarmLoop();
 

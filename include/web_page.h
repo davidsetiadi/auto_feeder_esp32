@@ -127,6 +127,7 @@ td input{padding:6px 8px}
 <div><label>Nama perangkat</label><input id="name"></div>
 <div><label>Zona waktu</label><select id="tz"><option value="7">WIB (UTC+7)</option><option value="8">WITA (UTC+8)</option><option value="9">WIT (UTC+9)</option></select></div>
 <div><label>Kecerahan display (0-7)</label><input type="number" id="brightness" min="0" max="7"></div>
+<div><label>Takaran tombol fisik (g)</label><input type="number" id="test_g" min="1" max="500" step="1"></div>
 </div>
 <div class="row" style="margin-top:12px">
 <label style="display:flex;gap:8px;align-items:center;color:var(--tx);font-size:14px"><input type="checkbox" id="buzzer"> Buzzer aktif</label>
@@ -163,7 +164,7 @@ td input{padding:6px 8px}
 <script>
 const $=id=>document.getElementById(id);
 let cfg={schedules:[]},st={};
-const FIELDS=['open','close','pulse_ms','pause_ms','empty_cm','full_cm','low_pct','name','tz','brightness'];
+const FIELDS=['open','close','pulse_ms','pause_ms','empty_cm','full_cm','low_pct','name','tz','brightness','test_g'];
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2500)}
 async function post(u,b){try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json();toast(j.msg||'OK');return j}catch(e){toast('Gagal terhubung');return {ok:false}}}
 function dur(g){const s=g/(cfg.gps||1);return s<60?s.toFixed(1)+' s':(s/60).toFixed(1)+' mnt'}

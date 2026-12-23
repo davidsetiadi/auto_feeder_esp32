@@ -25,6 +25,8 @@
 <text x="1368" y="109" font-size="13" fill="#1d2530" text-anchor="start" font-weight="400" font-family="Segoe UI, Roboto, Arial, sans-serif" >Servo</text>
 <line x1="1414" y1="104" x2="1436" y2="104" stroke="#8d6e63" stroke-width="5" stroke-linecap="round"/>
 <text x="1442" y="109" font-size="13" fill="#1d2530" text-anchor="start" font-weight="400" font-family="Segoe UI, Roboto, Arial, sans-serif" >Buzzer</text>
+<line x1="1488" y1="104" x2="1510" y2="104" stroke="#8bc34a" stroke-width="5" stroke-linecap="round"/>
+<text x="1516" y="109" font-size="13" fill="#1d2530" text-anchor="start" font-weight="400" font-family="Segoe UI, Roboto, Arial, sans-serif" >Tombol</text>
 <rect x="40" y="1030" width="1520" height="112" rx="10" fill="#f1efe8" stroke="#d8d3c4"/>
 <line x1="120" y1="1058" x2="1540" y2="1058" stroke="#e03b3b" stroke-width="2" opacity=".55"/>
 <rect x="129" y="1055" width="6" height="6" rx="1" fill="#b9b3a3"/>
@@ -335,9 +337,9 @@
 <circle cx="638" cy="582" r="9" fill="#d9b34a" stroke="#8c7330" stroke-width="1"/>
 <circle cx="638" cy="582" r="4" fill="#14161c"/>
 <text x="653" y="586" font-size="11" fill="#ffffff" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', monospace" >2</text>
-<circle cx="638" cy="614" r="9" fill="#d9b34a" stroke="#8c7330" stroke-width="1"/>
+<circle cx="638" cy="614" r="9" fill="#d9b34a" stroke="#ffffff" stroke-width="2.5"/>
 <circle cx="638" cy="614" r="4" fill="#14161c"/>
-<text x="653" y="618" font-size="11" fill="#ffffff" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', monospace" >1</text>
+<text x="653" y="618" font-size="11" fill="#ffffff" text-anchor="start" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace" >1</text>
 <circle cx="638" cy="646" r="9" fill="#d9b34a" stroke="#8c7330" stroke-width="1"/>
 <circle cx="638" cy="646" r="4" fill="#14161c"/>
 <text x="653" y="650" font-size="11" fill="#ffffff" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', monospace" >0</text>
@@ -699,6 +701,15 @@
 <text x="1288" y="977" font-size="12" fill="#5b6572" text-anchor="start" font-weight="400" font-family="Segoe UI, Roboto, Arial, sans-serif" >dekat servo</text>
 <circle cx="1252" cy="1058" r="5" fill="#3a3a3a"/>
 <circle cx="1268" cy="1116" r="5" fill="#3a3a3a"/>
+<text x="720" y="756" font-size="15" fill="#1d2530" text-anchor="middle" font-weight="700" font-family="Segoe UI, Roboto, Arial, sans-serif" >Tombol test</text>
+<line x1="720" y1="788" x2="696" y2="788" stroke="#9ba1a8" stroke-width="3"/>
+<line x1="720" y1="788" x2="744" y2="788" stroke="#9ba1a8" stroke-width="3"/>
+<line x1="720" y1="812" x2="696" y2="812" stroke="#9ba1a8" stroke-width="3"/>
+<line x1="720" y1="812" x2="744" y2="812" stroke="#9ba1a8" stroke-width="3"/>
+<rect x="698" y="778" width="44" height="44" rx="4" fill="#2b2b2b" stroke="#111"/>
+<rect x="702" y="782" width="36" height="36" rx="3" fill="#c9cdd3"/>
+<circle cx="720" cy="800" r="12" fill="#1e1e1e"/>
+<text x="720" y="850" font-size="12" fill="#5b6572" text-anchor="middle" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', monospace" >GPIO1 ↔ GND</text>
 <path d="M638,422 L612.0,422.0 Q600,422 600.0,434.0 L600,1058" fill="none" stroke="#f7f8fa" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M638,422 L612.0,422.0 Q600,422 600.0,434.0 L600,1058" fill="none" stroke="#e03b3b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M638,454 L597.0,454.0 Q585,454 585.0,466.0 L585,1116" fill="none" stroke="#f7f8fa" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -723,6 +734,10 @@
 <path d="M400,495 L411.0,495.0 Q422,495 422.0,507.0 L422,1116" fill="none" stroke="#2b2b2b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M400,570 L404.0,570.0 Q408,570 408.0,582.0 L408,1058" fill="none" stroke="#f7f8fa" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M400,570 L404.0,570.0 Q408,570 408.0,582.0 L408,1058" fill="none" stroke="#e03b3b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M638,614 L622.0,614.0 Q610,614 610.0,626.0 L610.0,776.0 Q610,788 622.0,788.0 L696,788" fill="none" stroke="#f7f8fa" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M638,614 L622.0,614.0 Q610,614 610.0,626.0 L610.0,776.0 Q610,788 622.0,788.0 L696,788" fill="none" stroke="#8bc34a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M744,812 L758.0,812.0 Q770,812 770.0,824.0 L770,1116" fill="none" stroke="#f7f8fa" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M744,812 L758.0,812.0 Q770,812 770.0,824.0 L770,1116" fill="none" stroke="#2b2b2b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M802,422 L858.0,422.0 Q870,422 870.0,410.0 L870.0,222.0 Q870,210 882.0,210.0 L1000,210" fill="none" stroke="#f7f8fa" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M802,422 L858.0,422.0 Q870,422 870.0,410.0 L870.0,222.0 Q870,210 882.0,210.0 L1000,210" fill="none" stroke="#8d6e63" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1300,250 L1488.0,250.0 Q1500,250 1500.0,262.0 L1500,1058" fill="none" stroke="#f7f8fa" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -759,6 +774,7 @@
 <circle cx="520" cy="1116" r="5" fill="#2b2b2b" stroke="#fff" stroke-width="1.5"/>
 <circle cx="422" cy="1116" r="5" fill="#2b2b2b" stroke="#fff" stroke-width="1.5"/>
 <circle cx="408" cy="1058" r="5" fill="#e03b3b" stroke="#fff" stroke-width="1.5"/>
+<circle cx="770" cy="1116" r="5" fill="#2b2b2b" stroke="#fff" stroke-width="1.5"/>
 <circle cx="1500" cy="1058" r="5" fill="#e03b3b" stroke="#fff" stroke-width="1.5"/>
 <circle cx="1528" cy="1116" r="5" fill="#2b2b2b" stroke="#fff" stroke-width="1.5"/>
 <circle cx="1040" cy="1087" r="5" fill="#f29a2e" stroke="#fff" stroke-width="1.5"/>
@@ -782,7 +798,7 @@
 <rect x="512" y="771" width="16" height="4" fill="#c9a227"/>
 <text x="534" y="764" font-size="12" fill="#3b4350" text-anchor="start" font-weight="600" font-family="Segoe UI, Roboto, Arial, sans-serif" >2kΩ</text>
 <circle cx="520" cy="520" r="5" fill="#c79a00" stroke="#fff" stroke-width="1.5"/>
-<rect x="40" y="180" width="420" height="220" rx="10" fill="#fff" stroke="#dde1e6"/>
+<rect x="40" y="180" width="420" height="240" rx="10" fill="#fff" stroke="#dde1e6"/>
 <text x="56" y="210" font-size="15" fill="#1d2530" text-anchor="start" font-weight="700" font-family="Segoe UI, Roboto, Arial, sans-serif" >Pin ESP32-C3 SuperMini</text>
 <text x="56" y="238" font-size="13" fill="#1d2530" text-anchor="start" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace" >GPIO8 / GPIO9</text>
 <text x="190" y="238" font-size="13" fill="#3b4350" text-anchor="start" font-weight="400" font-family="Segoe UI, Roboto, Arial, sans-serif" >SDA / SCL  → DS3231</text>
@@ -796,8 +812,10 @@
 <text x="190" y="318" font-size="13" fill="#3b4350" text-anchor="start" font-weight="400" font-family="Segoe UI, Roboto, Arial, sans-serif" >Signal servo</text>
 <text x="56" y="338" font-size="13" fill="#1d2530" text-anchor="start" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace" >GPIO5</text>
 <text x="190" y="338" font-size="13" fill="#3b4350" text-anchor="start" font-weight="400" font-family="Segoe UI, Roboto, Arial, sans-serif" >Basis S8050 (via 1k) → buzzer</text>
-<text x="56" y="358" font-size="13" fill="#1d2530" text-anchor="start" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace" >5V / GND</text>
-<text x="190" y="358" font-size="13" fill="#3b4350" text-anchor="start" font-weight="400" font-family="Segoe UI, Roboto, Arial, sans-serif" >dari adaptor 5V 3A</text>
-<text x="56" y="378" font-size="13" fill="#1d2530" text-anchor="start" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace" >3V3</text>
-<text x="190" y="378" font-size="13" fill="#3b4350" text-anchor="start" font-weight="400" font-family="Segoe UI, Roboto, Arial, sans-serif" >VCC DS3231 &amp; TM1637</text>
+<text x="56" y="358" font-size="13" fill="#1d2530" text-anchor="start" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace" >GPIO1</text>
+<text x="190" y="358" font-size="13" fill="#3b4350" text-anchor="start" font-weight="400" font-family="Segoe UI, Roboto, Arial, sans-serif" >Tombol test ke GND</text>
+<text x="56" y="378" font-size="13" fill="#1d2530" text-anchor="start" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace" >5V / GND</text>
+<text x="190" y="378" font-size="13" fill="#3b4350" text-anchor="start" font-weight="400" font-family="Segoe UI, Roboto, Arial, sans-serif" >dari adaptor 5V 3A</text>
+<text x="56" y="398" font-size="13" fill="#1d2530" text-anchor="start" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace" >3V3</text>
+<text x="190" y="398" font-size="13" fill="#3b4350" text-anchor="start" font-weight="400" font-family="Segoe UI, Roboto, Arial, sans-serif" >VCC DS3231 &amp; TM1637</text>
 </svg>

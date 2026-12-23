@@ -19,6 +19,18 @@ Pemberi pakan ikan otomatis berbasis ESP32-C3 SuperMini, dengan web server untuk
 - Mode AP otomatis bila WiFi belum diatur atau gagal terhubung.
 - Pengaturan disimpan di NVS (Preferences), jadi tidak hilang saat listrik padam.
 
+## Tombol test manual
+
+Push button di **GPIO1** (ke GND):
+
+| Aksi | Fungsi |
+|---|---|
+| Tekan sebentar | Keluarkan pakan porsi tes (default 10 g, ubah di web: Umum → Takaran tombol fisik). Kalau pakan sedang keluar, tekan sebentar untuk menghentikannya. |
+| Tekan 2x | Tampilkan IP di display: `IP`, lalu keempat angka IP berurutan (`AP` bila mode hotspot). |
+| Tahan 3 detik | Self-test semua perangkat: display `8888` + buzzer → servo `OPEn` / `CLOS` → jarak sensor `d 38` (cm) → jam RTC → `donE` (semua OK, 2 beep) atau `Err` (ada yang gagal, 4 beep). Detail hasil tampil di Serial Monitor. |
+
+Jadwal yang jatuh saat self-test atau saat pakan sedang keluar tidak hilang. Jadwal itu dijalankan begitu prosesnya selesai, selama masih di menit yang sama.
+
 ## Wiring
 
 ![Wiring Auto Feeder ESP32-C3 SuperMini](docs/wiring.png)
@@ -32,6 +44,7 @@ Versi vektor: [`docs/wiring.svg`](docs/wiring.svg). Untuk mengubah gambar, edit 
 | TM1637 | CLK / DIO / VCC / GND | GPIO6 / GPIO7 / 3V3 / GND |
 | Servo | Signal / VCC / GND | GPIO10 / 5V adaptor / GND |
 | Buzzer aktif | + / − | 5V / kolektor S8050 (basis ke GPIO5 lewat 1kΩ, emitor ke GND) |
+| Tombol test (push button) | kaki 1 / kaki 2 | GPIO1 / GND (pull-up internal, tanpa resistor) |
 
 Catatan:
 - Pakai adaptor 5V 3A. Pin 5V ESP32, SR04T, servo, dan buzzer diambil dari rel 5V adaptor. Semua GND disatukan.

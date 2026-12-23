@@ -51,6 +51,7 @@ C_SDA, C_SCL = "#2f80ed", "#27ae60"
 C_CLK, C_DIO = "#9b51e0", "#d6489b"
 C_TRIG, C_ECHO = "#16a5a5", "#c79a00"
 C_SERVO, C_BUZ = "#ff7a1a", "#8d6e63"
+C_BTN = "#8bc34a"
 
 add(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">')
 add(f'<rect width="{W}" height="{H}" fill="{BG}"/>')
@@ -61,7 +62,7 @@ text(40, 80, "github.com/davidsetiadi/auto_feeder_esp32  ·  semua GND disatukan
 lx, ly = 1250, 30
 add(f'<rect x="{lx}" y="{ly}" width="310" height="92" rx="10" fill="#fff" stroke="#dde1e6"/>')
 leg = [(RED, "5V"), (ORG3, "3V3"), (BLK, "GND"), (C_SDA, "SDA"), (C_SCL, "SCL"), (C_CLK, "CLK"), (C_DIO, "DIO"),
-       (C_TRIG, "TRIG"), (C_ECHO, "ECHO"), (C_SERVO, "Servo"), (C_BUZ, "Buzzer")]
+       (C_TRIG, "TRIG"), (C_ECHO, "ECHO"), (C_SERVO, "Servo"), (C_BUZ, "Buzzer"), (C_BTN, "Tombol")]
 for i, (c, n) in enumerate(leg):
     cx, cy = lx + 16 + (i % 4) * 74, ly + 22 + (i // 4) * 26
     add(f'<line x1="{cx}" y1="{cy}" x2="{cx+22}" y2="{cy}" stroke="{c}" stroke-width="5" stroke-linecap="round"/>')
@@ -132,7 +133,7 @@ add(f'<rect x="{bx+108}" y="{by+92}" width="10" height="6" fill="#4da3ff"/>')
 add(f'<rect x="{bx+68}" y="{by+262}" width="64" height="20" rx="2" fill="#c98a3a" stroke="#9c6626"/>')
 text(bx + 100, by + 297, "antenna", 9, "#8d939b", anchor="middle", family=MONO)
 # pad castellated + label silkscreen
-USED = {"L5V", "LGND", "L3V3", "L4", "L3", "R5", "R6", "R7", "R8", "R9", "R10"}
+USED = {"L5V", "LGND", "L3V3", "L4", "L3", "L1", "R5", "R6", "R7", "R8", "R9", "R10"}
 for key, (x, y) in P.items():
     used = key in USED
     add(f'<circle cx="{x}" cy="{y}" r="9" fill="#d9b34a" stroke="{"#ffffff" if used else "#8c7330"}" stroke-width="{2.5 if used else 1}"/>')
@@ -304,6 +305,17 @@ text(capx + 28, 977, "dekat servo", 12, "#5b6572")
 rail_dot(capx - 8, "5V")
 rail_dot(capx + 8, "GND")
 
+# ---------------- Tombol test (push button taktil) ----------------
+btx, bty = 720, 800
+text(btx, bty - 44, "Tombol test", 15, weight=700, anchor="middle")
+for lx3, ly3 in ((btx - 24, bty - 12), (btx + 24, bty - 12), (btx - 24, bty + 12), (btx + 24, bty + 12)):
+    add(f'<line x1="{btx}" y1="{ly3}" x2="{lx3}" y2="{ly3}" stroke="#9ba1a8" stroke-width="3"/>')
+add(f'<rect x="{btx-22}" y="{bty-22}" width="44" height="44" rx="4" fill="#2b2b2b" stroke="#111"/>')
+add(f'<rect x="{btx-18}" y="{bty-18}" width="36" height="36" rx="3" fill="#c9cdd3"/>')
+add(f'<circle cx="{btx}" cy="{bty}" r="12" fill="#1e1e1e"/>')
+text(btx, bty + 50, "GPIO1 ↔ GND", 12, "#5b6572", anchor="middle", family=MONO)
+BTN_A, BTN_B = (btx - 24, bty - 12), (btx + 24, bty + 12)
+
 # ================= KABEL =================
 # Daya board
 wire([P["L5V"], (600, P["L5V"][1]), (600, RAIL["5V"])], RED)
@@ -320,6 +332,9 @@ wire([(520, 794), (520, RAIL["GND"])], BLK)
 wire([P["L3"], (sx + 240, SR["TRIG"])], C_TRIG) if False else wire([P["L3"], (540, P["L3"][1]), (540, SR["TRIG"]), (sx + 240, SR["TRIG"])], C_TRIG)
 wire([(sx + 240, SR["GND"]), (422, SR["GND"]), (422, RAIL["GND"])], BLK)
 wire([(sx + 240, SR["5V"]), (408, SR["5V"]), (408, RAIL["5V"])], RED)
+# Tombol test (GPIO1, pull-up internal)
+wire([P["L1"], (610, P["L1"][1]), (610, BTN_A[1]), BTN_A], C_BTN)
+wire([BTN_B, (770, BTN_B[1]), (770, RAIL["GND"])], BLK)
 # Buzzer (GPIO5)
 wire([P["R5"], (870, P["R5"][1]), (870, BZ_IN[1]), BZ_IN], C_BUZ)
 wire([BZ_5V, (1500, BZ_5V[1]), (1500, RAIL["5V"])], RED)
@@ -357,10 +372,10 @@ add(f'<circle cx="520" cy="{SR["ECHO"]}" r="5" fill="{C_ECHO}" stroke="#fff" str
 
 # catatan pin
 nx, ny = 40, 180
-add(f'<rect x="{nx}" y="{ny}" width="420" height="220" rx="10" fill="#fff" stroke="#dde1e6"/>')
+add(f'<rect x="{nx}" y="{ny}" width="420" height="240" rx="10" fill="#fff" stroke="#dde1e6"/>')
 text(nx + 16, ny + 30, "Pin ESP32-C3 SuperMini", 15, weight=700)
 rows = [("GPIO8 / GPIO9", "SDA / SCL  → DS3231"), ("GPIO6 / GPIO7", "CLK / DIO  → TM1637"), ("GPIO3", "TRIG  → JSN-SR04T"),
-        ("GPIO4", "ECHO ← JSN-SR04T (via 1k/2k)"), ("GPIO10", "Signal servo"), ("GPIO5", "Basis S8050 (via 1k) → buzzer"),
+        ("GPIO4", "ECHO ← JSN-SR04T (via 1k/2k)"), ("GPIO10", "Signal servo"), ("GPIO5", "Basis S8050 (via 1k) → buzzer"), ("GPIO1", "Tombol test ke GND"),
         ("5V / GND", "dari adaptor 5V 3A"), ("3V3", "VCC DS3231 &amp; TM1637")]
 for i, (a, b) in enumerate(rows):
     text(nx + 16, ny + 58 + i * 20, a, 13, "#1d2530", weight=700, family=MONO)

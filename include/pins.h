@@ -19,6 +19,12 @@
 // Buzzer aktif lewat transistor S8050 (HIGH = bunyi)
 #define PIN_BUZZER    5
 
+// Tombol test manual (push button ke GND, pakai pull-up internal)
+//  - tekan sebentar : keluarkan pakan porsi tes / hentikan pakan
+//  - tekan 2x       : tampilkan IP di display
+//  - tahan 3 detik  : self-test semua perangkat
+#define PIN_BUTTON    1
+
 // ===== Default Access Point (mode setup) =====
 #define AP_PASSWORD   "pakan1234"
 #define MDNS_HOST     "autofeeder"   // http://autofeeder.local
