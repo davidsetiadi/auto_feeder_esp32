@@ -51,6 +51,7 @@ td input{padding:6px 8px}
 </div>
 <div class="alert" id="lowmsg">Pakan hampir habis, segera isi hopper.</div>
 <div class="alert" id="rtcmsg">RTC DS3231 tidak terdeteksi, cek kabel SDA/SCL.</div>
+<div class="alert" id="safemsg">SAFE MODE: alat restart berulang (<span id="rr"></span>). Servo dinonaktifkan. Periksa catu daya (adaptor 5V &ge;2A, kapasitor dekat servo), lalu restart.</div>
 </section>
 
 <section class="card">
@@ -211,7 +212,7 @@ async function poll(){
   $('nm').textContent=st.name;$('clock').textContent=st.time;
   const l=st.level_pct;$('lvl').textContent=l<0?'error':l+' %';
   $('lvlbar').querySelector('i').style.width=(l<0?0:l)+'%';$('lvlbar').classList.toggle('low',st.low);
-  $('lowmsg').style.display=st.low?'block':'none';$('rtcmsg').style.display=st.rtc_ok?'none':'block';
+  $('lowmsg').style.display=st.low?'block':'none';$('rtcmsg').style.display=st.rtc_ok?'none':'block';$('safemsg').style.display=st.safe_mode?'block':'none';$('rr').textContent=st.reset_reason||'';
   $('dist').textContent=st.dist_cm==null?'--':st.dist_cm+' cm';
   $('today').textContent=Math.round(st.today_g)+' g';$('next').textContent=st.next_feed;
   $('btnFeed').disabled=st.feeding;

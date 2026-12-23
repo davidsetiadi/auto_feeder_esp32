@@ -86,6 +86,16 @@ Kalau board tidak terdeteksi, tahan BOOT, tekan RESET, lalu lepas BOOT.
 
 Sumber kodenya ada di `tools/serial_monitor/`. Untuk menjalankan tanpa build: `pip install pyserial` lalu `python serial_monitor.py`.
 
+## Troubleshooting: port USB konek-diskonek terus / board restart berulang
+
+Gejala ini biasanya **brownout** (tegangan drop) saat WiFi dan servo menyala bersamaan.
+
+- Firmware sudah memakai daya WiFi rendah (8.5 dBm) dan tidak menggerakkan servo saat boot.
+- Pakai **adaptor 5V ≥2A** untuk servo. Jangan ambil daya servo dari port USB laptop. Pasang kapasitor 470–1000µF dekat servo.
+- Saat flash dan tes awal lewat USB, cabut dulu kabel 5V servo.
+- Alasan reset tercetak di Serial Monitor saat boot, misalnya `[BOOT] reset: BROWNOUT (tegangan drop)` atau `CRASH (panic)`.
+- Kalau terjadi 3 kali reset abnormal berturut-turut, alat masuk **SAFE MODE**: display menampilkan `SAFE`, servo dinonaktifkan, dan WiFi memakai daya minimum. Web UI tetap bisa dibuka untuk melihat penyebabnya. Perbaiki catu daya, lalu tekan RESET.
+
 ## Build & upload
 
 Gunakan [PlatformIO](https://platformio.org/) (VS Code + ekstensi PlatformIO):

@@ -17,6 +17,7 @@
 #include <TM1637Display.h>
 #include <ESP32Servo.h>
 #include <time.h>
+#include <esp_system.h>
 
 #include "pins.h"
 #include "web_page.h"
@@ -85,6 +86,12 @@ struct FeedJob {
 } job;
 
 bool selfTestActive = false;
+
+// Deteksi boot loop: penghitung bertahan saat reset (bukan saat cabut daya)
+RTC_NOINIT_ATTR uint32_t bootMagic;
+RTC_NOINIT_ATTR uint32_t bootLoopCount;
+bool safeMode = false;
+String resetReason;
 float todayGrams = 0;
 int todayDay = -1;
 int lastSchedMinute = -1;
@@ -321,6 +328,7 @@ void addLog(float grams, const String &src) {
 
 bool startFeedMs(uint32_t ms, float grams, const String &src, bool countToday, bool preBeep) {
   if (selfTestActive) return false;
+  if (safeMode) { Serial.println("[SAFE] servo dinonaktifkan (safe mode)"); return false; }
   if (job.phase != F_IDLE && job.phase != F_DETACH) return false;
   ms = constrain(ms, (uint32_t)100, (uint32_t)180000);
   job.totalMs = ms;
@@ -669,6 +677,9 @@ void buttonLoop() {
 }
 
 // ================== WiFi ==================
+// Daya pancar rendah: ESP32-C3 SuperMini sering brownout/restart di daya penuh
+wifi_power_t txPower() { return safeMode ? WIFI_POWER_2dBm : WIFI_POWER_8_5dBm; }
+
 void startAP() {
   uint8_t mac[6];
   WiFi.macAddress(mac);
@@ -676,7 +687,9 @@ void startAP() {
   snprintf(b, sizeof(b), "AutoFeeder-%02X%02X", mac[4], mac[5]);
   apName = b;
   WiFi.mode(WIFI_AP_STA);
+  WiFi.setTxPower(txPower());           // turunkan daya SEBELUM AP menyala
   WiFi.softAP(apName.c_str(), AP_PASSWORD);
+  WiFi.setTxPower(txPower());
   apMode = true;
   Serial.printf("[WiFi] AP %s  pass %s  IP %s\n", apName.c_str(), AP_PASSWORD, WiFi.softAPIP().toString().c_str());
 }
@@ -686,8 +699,9 @@ void setupWiFi() {
   WiFi.setHostname(MDNS_HOST);
   if (cfg.ssid.length()) {
     WiFi.mode(WIFI_STA);
+    WiFi.setTxPower(txPower());           // turunkan daya SEBELUM mulai konek
     WiFi.begin(cfg.ssid.c_str(), cfg.pass.c_str());
-    WiFi.setTxPower(WIFI_POWER_8_5dBm);  // fix umum koneksi ESP32-C3 SuperMini
+    WiFi.setTxPower(txPower());
     Serial.printf("[WiFi] connect ke %s", cfg.ssid.c_str());
     uint32_t t0 = millis();
     while (WiFi.status() != WL_CONNECTED && millis() - t0 < 15000) {
@@ -705,7 +719,7 @@ void setupWiFi() {
     startAP();
     if (cfg.ssid.length()) {
       WiFi.begin(cfg.ssid.c_str(), cfg.pass.c_str());  // tetap coba di latar
-      WiFi.setTxPower(WIFI_POWER_8_5dBm);
+      WiFi.setTxPower(txPower());
     }
   }
   if (MDNS.begin(MDNS_HOST)) MDNS.addService("http", "tcp", 80);
@@ -755,6 +769,8 @@ void handleStatus() {
   d["next_feed"] = nextFeedText();
   d["gps"] = cfg.gramsPerSec;
   d["uptime_s"] = millis() / 1000;
+  d["reset_reason"] = resetReason;
+  d["safe_mode"] = safeMode;
   JsonObject w = d["wifi"].to<JsonObject>();
   w["connected"] = WiFi.status() == WL_CONNECTED;
   w["ssid"] = cfg.ssid;
@@ -920,10 +936,37 @@ void setupWeb() {
 }
 
 // ================== Setup & loop ==================
+const char *resetReasonText(esp_reset_reason_t r) {
+  switch (r) {
+    case ESP_RST_POWERON: return "power-on";
+    case ESP_RST_SW: return "restart software";
+    case ESP_RST_PANIC: return "CRASH (panic)";
+    case ESP_RST_INT_WDT: return "CRASH (interrupt watchdog)";
+    case ESP_RST_TASK_WDT: return "CRASH (task watchdog)";
+    case ESP_RST_WDT: return "watchdog";
+    case ESP_RST_BROWNOUT: return "BROWNOUT (tegangan drop)";
+    case ESP_RST_DEEPSLEEP: return "bangun dari deep sleep";
+    case ESP_RST_EXT: return "tombol reset";
+    case ESP_RST_USB: return "reset dari USB";
+    default: return "lainnya";
+  }
+}
+
 void setup() {
   Serial.begin(115200);
-  delay(300);
+  delay(500);  // beri waktu catu daya stabil
+  esp_reset_reason_t rr = esp_reset_reason();
+  resetReason = resetReasonText(rr);
+  if (bootMagic != 0xFEEDC0DE || rr == ESP_RST_POWERON) { bootMagic = 0xFEEDC0DE; bootLoopCount = 0; }
+  bool abnormal = rr == ESP_RST_BROWNOUT || rr == ESP_RST_PANIC || rr == ESP_RST_INT_WDT || rr == ESP_RST_TASK_WDT || rr == ESP_RST_WDT;
+  if (abnormal) bootLoopCount++; else bootLoopCount = 0;
+  safeMode = bootLoopCount >= 3;
   Serial.println("\n=== Auto Feeder ESP32-C3 ===");
+  Serial.printf("[BOOT] reset: %s, restart beruntun: %u\n", resetReason.c_str(), (unsigned)bootLoopCount);
+  if (rr == ESP_RST_BROWNOUT)
+    Serial.println("[BOOT] PERINGATAN: brownout. Pakai adaptor 5V >=2A, servo jangan diambil dari USB laptop.");
+  if (safeMode)
+    Serial.println("[SAFE] boot loop terdeteksi -> SAFE MODE: servo nonaktif, WiFi daya minimum. Perbaiki catu daya lalu tekan RESET.");
 
   pinMode(PIN_BUZZER, OUTPUT);
   digitalWrite(PIN_BUZZER, LOW);
@@ -934,6 +977,12 @@ void setup() {
 
   display.setBrightness(4);
   display.setSegments(TXT_FEED);
+  if (safeMode) {
+    const uint8_t SAFE[] = {SEG_A | SEG_C | SEG_D | SEG_F | SEG_G, SEG_A | SEG_B | SEG_C | SEG_E | SEG_F | SEG_G,
+                            SEG_A | SEG_E | SEG_F | SEG_G, SEG_A | SEG_D | SEG_E | SEG_F | SEG_G};
+    display.setSegments(SAFE);
+    delay(1500);
+  }
 
   prefs.begin("feeder", false);
   loadConfig();
@@ -947,12 +996,9 @@ void setup() {
     rtc.adjust(DateTime(F(__DATE__), F(__TIME__)));
   }
 
-  // Posisikan servo tertutup saat boot
+  // Servo TIDAK digerakkan saat boot (lonjakan arus + WiFi bisa bikin brownout).
+  // Servo hanya di-attach saat memberi pakan / tes, lalu dilepas lagi.
   servo.setPeriodHertz(50);
-  servo.attach(PIN_SERVO, 500, 2400);
-  servo.write(cfg.closeAngle);
-  job.phase = F_DETACH;
-  job.phaseStart = millis();
 
   setupWiFi();
   setupWeb();
@@ -965,6 +1011,7 @@ void setup() {
 }
 
 void loop() {
+  if (bootLoopCount && millis() > 30000) bootLoopCount = 0;  // sudah stabil
   server.handleClient();
   feedLoop();
   buzzerLoop();
