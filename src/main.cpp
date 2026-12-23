@@ -15,7 +15,7 @@
 #include <ArduinoJson.h>
 #include <RTClib.h>
 #include <TM1637Display.h>
-#include <ESP32Servo.h>
+#include "servo_ledc.h"
 #include <time.h>
 #include <esp_system.h>
 
@@ -57,7 +57,7 @@ Preferences prefs;
 RTC_DS3231 rtc;
 bool rtcOk = false;
 TM1637Display display(PIN_TM_CLK, PIN_TM_DIO);
-Servo servo;
+LedcServo servo;
 WebServer server(80);
 
 // ================== State ==================
@@ -998,6 +998,7 @@ void setup() {
   // Servo TIDAK digerakkan saat boot (lonjakan arus + WiFi bisa bikin brownout).
   // Servo hanya di-attach saat memberi pakan / tes, lalu dilepas lagi.
   servo.setPeriodHertz(50);
+  servo.attach(PIN_SERVO, 500, 2400);  // setup PWM sekali, tanpa pulsa (servo tidak bergerak)
 
   setupWiFi();
   setupWeb();
